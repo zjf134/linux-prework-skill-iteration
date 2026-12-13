@@ -71,7 +71,30 @@ def exec_and_stack(text):
     return "已核对 B 场 PID、回收结果及 C 场保存和载入"
 
 
-CASES = {"v4": return_path, "v5": exec_and_stack}
+def elf_observations():
+    log = readlog(8, "gdb-transcript.txt")
+    notes = (ROOT / "inputs/week08/source-notes.md").read_text(encoding="utf8")
+    static, = match(r"static pt_regs: RIP=(0x\w+)", log)
+    rip, = match(r"dynamic pt_regs: RIP=(0x\w+)", log)
+    main, = match(r"main program AT_ENTRY=(0x\w+)", notes)
+    entry, = match(r"static:\s+RIP=(0x\w+) = AT_ENTRY, AT_BASE=0", notes)
+    observed, base, offset = match(r"dynamic: RIP=(0x\w+) = AT_BASE (0x\w+) \+ ld.so entry (0x\w+)", notes)
+    require(static == entry and rip == observed, "图 4 转录与调试文本不符")
+    return static, main, rip, base, offset
+
+
+def elf_entry(text):
+    static, main, rip, base, offset = elf_observations()
+    require(int(base, 16) + int(offset, 16) == int(rip, 16) and rip != main,
+            "动态样本的入口关系不成立")
+    require(match(r"静态版 RIP = AT_ENTRY = (0x\w+)", text)[0] == static and
+            match(r"动态版 AT_ENTRY = (0x\w+)", text)[0] == main and
+            match(r"动态版 RIP = (0x\w+) \+ (0x\w+) = (0x\w+)", text) == (base, offset, rip),
+            "v6 的 ELF 地址与图 4 不符")
+    return "已核对两个样本的 RIP 和解释器入口关系"
+
+
+CASES = {"v4": return_path, "v5": exec_and_stack, "v6": elf_entry}
 
 
 def verify(path):
