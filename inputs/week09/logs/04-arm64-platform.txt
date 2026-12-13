@@ -1,0 +1,22 @@
+
+[1;32mlab$[0m aarch64-linux-gnu-gcc --version | head -1
+aarch64-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+
+[1;32mlab$[0m aarch64-linux-gnu-readelf -hW build/arm64/rootfs/probe | grep -E "Class:|Machine:"
+  Class:                             ELF64
+  Machine:                           AArch64
+
+[1;32mlab$[0m aarch64-linux-gnu-objdump -d build/arm64/rootfs/probe | sed -n "/<getpid_instruction>:/,+3p"
+00000000004006d4 <getpid_instruction>:
+  4006d4:	d2801588 	mov	x8, #0xac                  	// #172
+  4006d8:	d4000001 	svc	#0x0
+  4006dc:	d65f03c0 	ret
+
+[1;32mlab$[0m python3 run_lab.py arm64 run --kernel-dir "$ARM_KERNEL"
+Scheduling lab | Linux 5.4.34-arm64-lab | aarch64 | pid=1
+lab>> run
+parent pid=1 waits for child pid=18
+probe: machine=aarch64 argument=week9
+getpid: libc=18 instruction=18 match=yes
+probe: resumed after nanosleep, exit=0
+parent reaped child, exit=0

@@ -1,0 +1,24 @@
+
+[1;32mlab$[0m python3 run_lab.py x86_64 gdb --kernel-dir "$X86_KERNEL" --view schedule
+Scheduling lab | Linux 5.4.34 | x86_64 | pid=1
+HIT do_wait
+HIT schedule
+FRAME 0 schedule
+FRAME 1 do_wait
+FRAME 2 kernel_wait4
+FRAME 3 __do_sys_wait4
+FRAME 4 do_syscall_64
+FRAME 5 entry_SYSCALL_64
+FRAME 6 None
+FRAME 7 None
+SWITCH prev=1(lab-parent) state=1 next=16(lab-parent)
+MM prev=0xffff88800f4a47c0 next=0xffff88800f4b9980
+STACK old RSP=0xffffc90000007d50 next saved RSP=0xffffc90000083f20
+STACK new RSP=0xffffc90000083f20 prev saved RSP=0xffffc90000007d20
+CHECK stack PASS
+lab>> run
+parent pid=1 waits for child pid=16
+probe: machine=x86_64 argument=week9
+getpid: libc=16 instruction=16 match=yes
+probe: resumed after nanosleep, exit=0
+parent reaped child, exit=0

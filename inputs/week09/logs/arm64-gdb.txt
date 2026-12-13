@@ -1,0 +1,55 @@
+arch_local_irq_enable () at ./arch/arm64/include/asm/irqflags.h:36
+Hardware assisted breakpoint 1 at 0xffffffc010097684: file kernel/exit.c, line 1420.
+GDB_READY
+
+Breakpoint 1, do_wait (wo=0xffffff800f86fd68) at kernel/exit.c:1420
+HIT do_wait
+Hardware assisted breakpoint 2 at 0xffffffc0102465d8: file kernel/sched/core.c, line 4143.
+
+Breakpoint 2, schedule () at kernel/sched/core.c:4143
+HIT schedule
+FRAME 0 schedule
+FRAME 1 do_wait
+FRAME 2 kernel_wait4
+FRAME 3 __do_sys_wait4
+FRAME 4 __se_sys_wait4
+FRAME 5 __arm64_sys_wait4
+FRAME 6 __invoke_syscall
+FRAME 7 invoke_syscall
+Hardware assisted breakpoint 3 at 0xffffffc0100843c4: file arch/arm64/kernel/entry.S, line 1138.
+
+Breakpoint 3, cpu_switch_to () at arch/arm64/kernel/entry.S:1138
+SWITCH prev=1(lab-parent) state=1 next=18(lab-parent)
+MM prev=0xffffff800f709940 next=0xffffff800f71c000
+STACK old SP=0xffffff800f86fc10 next saved SP=0xffffff800f72bec0
+=> 0xffffffc0100843c4 <cpu_switch_to>:	mov	x10, #0x740                 	// #1856
+   0xffffffc0100843c8 <cpu_switch_to+4>:	add	x8, x0, x10
+   0xffffffc0100843cc <cpu_switch_to+8>:	mov	x9, sp
+   0xffffffc0100843d0 <cpu_switch_to+12>:	stp	x19, x20, [x8], #16
+   0xffffffc0100843d4 <cpu_switch_to+16>:	stp	x21, x22, [x8], #16
+   0xffffffc0100843d8 <cpu_switch_to+20>:	stp	x23, x24, [x8], #16
+   0xffffffc0100843dc <cpu_switch_to+24>:	stp	x25, x26, [x8], #16
+   0xffffffc0100843e0 <cpu_switch_to+28>:	stp	x27, x28, [x8], #16
+   0xffffffc0100843e4 <cpu_switch_to+32>:	stp	x29, x9, [x8], #16
+   0xffffffc0100843e8 <cpu_switch_to+36>:	str	x30, [x8]
+   0xffffffc0100843ec <cpu_switch_to+40>:	add	x8, x1, x10
+   0xffffffc0100843f0 <cpu_switch_to+44>:	ldp	x19, x20, [x8], #16
+   0xffffffc0100843f4 <cpu_switch_to+48>:	ldp	x21, x22, [x8], #16
+   0xffffffc0100843f8 <cpu_switch_to+52>:	ldp	x23, x24, [x8], #16
+   0xffffffc0100843fc <cpu_switch_to+56>:	ldp	x25, x26, [x8], #16
+   0xffffffc010084400 <cpu_switch_to+60>:	ldp	x27, x28, [x8], #16
+   0xffffffc010084404 <cpu_switch_to+64>:	ldp	x29, x9, [x8], #16
+   0xffffffc010084408 <cpu_switch_to+68>:	ldr	x30, [x8]
+   0xffffffc01008440c <cpu_switch_to+72>:	mov	sp, x9
+   0xffffffc010084410 <cpu_switch_to+76>:	msr	sp_el0, x1
+   0xffffffc010084414 <cpu_switch_to+80>:	ret
+   0xffffffc010084418 <ret_from_fork>:	bl	0xffffffc0100b8e50 <schedule_tail>
+   0xffffffc01008441c <ret_from_fork+4>:	cbz	x19, 0xffffffc010084428 <ret_from_fork+16>
+   0xffffffc010084420 <ret_from_fork+8>:	mov	x0, x20
+Hardware assisted breakpoint 4 at 0xffffffc010084410: file arch/arm64/kernel/entry.S, line 1157.
+
+Temporary breakpoint 4, cpu_switch_to () at arch/arm64/kernel/entry.S:1157
+STACK new SP=0xffffff800f72bec0 prev saved SP=0xffffff800f86fc10
+CHECK stack PASS
+[Inferior 1 (process 1) detached]
+GDB_DONE

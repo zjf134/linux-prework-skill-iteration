@@ -1,0 +1,20 @@
+
+[1;32mlab$[0m strace -f -e clone,execve,wait4,getdents64,write -o build/ls.trace bash ...
+alpha.txt
+beta.txt
+shell continued
+
+[1;32mlab$[0m cat build/ls.trace
+18557 execve("/usr/bin/bash", ["bash", "--noprofile", "--norc", "-c", "/bin/ls -1 build/sample; printf "...], 0x7ffcebbe8c58 /* 40 vars */) = 0
+18557 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x792b7a629a10) = 18558
+18557 wait4(-1,  <unfinished ...>
+18558 execve("/bin/ls", ["/bin/ls", "-1", "build/sample"], 0x5987fa4f2d20 /* 40 vars */) = 0
+18558 getdents64(3, 0x5b39a3989960 /* 4 entries */, 32768) = 112
+18558 getdents64(3, 0x5b39a3989960 /* 0 entries */, 32768) = 0
+18558 write(1, "alpha.txt\nbeta.txt\n", 19) = 19
+18558 +++ exited with 0 +++
+18557 <... wait4 resumed>[{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 18558
+18557 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=18558, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+18557 wait4(-1, 0x7ffdb9219050, WNOHANG, NULL) = -1 ECHILD (No child processes)
+18557 write(1, "shell continued\n", 16) = 16
+18557 +++ exited with 0 +++

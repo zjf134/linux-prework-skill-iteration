@@ -1,0 +1,24 @@
+
+[1;32mlab$[0m python3 run_lab.py x86_64 gdb --kernel-dir "$X86_KERNEL" --view switch
+Scheduling lab | Linux 5.4.34 | x86_64 | pid=1
+SWITCH prev=1(lab-parent) state=1 next=15(kworker/u2:1)
+MM prev=0xffff88800f4a47c0 next=(nil)
+STACK old RSP=0xffffc90000007d50 next saved RSP=0xffffc9000007be80
+=> 0xffffffff81400150 <__switch_to_asm>:	push   %rbp
+   0xffffffff81400151 <__switch_to_asm+1>:	push   %rbx
+   0xffffffff81400152 <__switch_to_asm+2>:	push   %r12
+   0xffffffff81400154 <__switch_to_asm+4>:	push   %r13
+   0xffffffff81400156 <__switch_to_asm+6>:	push   %r14
+   0xffffffff81400158 <__switch_to_asm+8>:	push   %r15
+   0xffffffff8140015a <__switch_to_asm+10>:	mov    %rsp,0x658(%rdi)
+   0xffffffff81400161 <__switch_to_asm+17>:	mov    0x658(%rsi),%rsp
+   0xffffffff81400168 <__switch_to_asm+24>:	pop    %r15
+   0xffffffff8140016a <__switch_to_asm+26>:	pop    %r14
+STACK new RSP=0xffffc9000007be80 prev saved RSP=0xffffc90000007d20
+CHECK stack PASS
+lab>> run
+parent pid=1 waits for child pid=16
+probe: machine=x86_64 argument=week9
+getpid: libc=16 instruction=16 match=yes
+probe: resumed after nanosleep, exit=0
+parent reaped child, exit=0

@@ -1,0 +1,24 @@
+
+[1;32mlab$[0m python3 run_lab.py arm64 gdb --kernel-dir "$ARM_KERNEL" --view schedule
+Scheduling lab | Linux 5.4.34-arm64-lab | aarch64 | pid=1
+HIT do_wait
+HIT schedule
+FRAME 0 schedule
+FRAME 1 do_wait
+FRAME 2 kernel_wait4
+FRAME 3 __do_sys_wait4
+FRAME 4 __se_sys_wait4
+FRAME 5 __arm64_sys_wait4
+FRAME 6 __invoke_syscall
+FRAME 7 invoke_syscall
+SWITCH prev=1(lab-parent) state=1 next=18(lab-parent)
+MM prev=0xffffff800f709940 next=0xffffff800f71c000
+STACK old SP=0xffffff800f86fc10 next saved SP=0xffffff800f72bec0
+STACK new SP=0xffffff800f72bec0 prev saved SP=0xffffff800f86fc10
+CHECK stack PASS
+lab>> run
+parent pid=1 waits for child pid=18
+probe: machine=aarch64 argument=week9
+getpid: libc=18 instruction=18 match=yes
+probe: resumed after nanosleep, exit=0
+parent reaped child, exit=0

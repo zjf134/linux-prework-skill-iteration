@@ -1,0 +1,41 @@
+0xffffffff81016dd3 in native_safe_halt () at ./arch/x86/include/asm/irqflags.h:61
+Hardware assisted breakpoint 1 at 0xffffffff8102c8b1: file kernel/exit.c, line 1426.
+GDB_READY
+
+Breakpoint 1, do_wait (wo=0xffffc90000007e00) at kernel/exit.c:1426
+HIT do_wait
+Hardware assisted breakpoint 2 at 0xffffffff81203594: file kernel/sched/core.c, line 4143.
+
+Breakpoint 2, schedule () at kernel/sched/core.c:4143
+HIT schedule
+FRAME 0 schedule
+FRAME 1 do_wait
+FRAME 2 kernel_wait4
+FRAME 3 __do_sys_wait4
+FRAME 4 do_syscall_64
+FRAME 5 entry_SYSCALL_64
+FRAME 6 None
+FRAME 7 None
+Hardware assisted breakpoint 3 at 0xffffffff81400150: file arch/x86/entry/entry_64.S, line 288.
+
+Breakpoint 3, __switch_to_asm () at arch/x86/entry/entry_64.S:288
+SWITCH prev=1(lab-parent) state=1 next=15(kworker/u2:1)
+MM prev=0xffff88800f4a47c0 next=(nil)
+STACK old RSP=0xffffc90000007d50 next saved RSP=0xffffc9000007be80
+=> 0xffffffff81400150 <__switch_to_asm>:	push   %rbp
+   0xffffffff81400151 <__switch_to_asm+1>:	push   %rbx
+   0xffffffff81400152 <__switch_to_asm+2>:	push   %r12
+   0xffffffff81400154 <__switch_to_asm+4>:	push   %r13
+   0xffffffff81400156 <__switch_to_asm+6>:	push   %r14
+   0xffffffff81400158 <__switch_to_asm+8>:	push   %r15
+   0xffffffff8140015a <__switch_to_asm+10>:	mov    %rsp,0x658(%rdi)
+   0xffffffff81400161 <__switch_to_asm+17>:	mov    0x658(%rsi),%rsp
+   0xffffffff81400168 <__switch_to_asm+24>:	pop    %r15
+   0xffffffff8140016a <__switch_to_asm+26>:	pop    %r14
+Hardware assisted breakpoint 4 at 0xffffffff81400168: file arch/x86/entry/entry_64.S, line 316.
+
+Temporary breakpoint 4, __switch_to_asm () at arch/x86/entry/entry_64.S:316
+STACK new RSP=0xffffc9000007be80 prev saved RSP=0xffffc90000007d20
+CHECK stack PASS
+[Inferior 1 (process 1) detached]
+GDB_DONE
