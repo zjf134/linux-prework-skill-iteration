@@ -1,0 +1,38 @@
+0x000000000000fff0 in ?? ()
+Hardware assisted breakpoint 1 at 0xffffffff81400150: file arch/x86/entry/entry_64.S, line 288.
+
+Breakpoint 1, __switch_to_asm () at arch/x86/entry/entry_64.S:288
+288		pushq	%rbp
+PREV pid=0 NEXT pid=1
+#0  __switch_to_asm () at arch/x86/entry/entry_64.S:288
+#1  0xffffffff81203542 in context_switch (rf=<optimized out>, next=<optimized out>, prev=<optimized out>, rq=<optimized out>) at kernel/sched/core.c:3385
+#2  __schedule (preempt=true) at kernel/sched/core.c:4082
+#3  0xffffffff8120358a in preempt_schedule_common () at kernel/sched/core.c:4230
+#4  0xffffffff8120368b in _cond_resched () at kernel/sched/core.c:5616
+=> 0xffffffff81400150 <__switch_to_asm>:	push   %rbp
+   0xffffffff81400151 <__switch_to_asm+1>:	push   %rbx
+   0xffffffff81400152 <__switch_to_asm+2>:	push   %r12
+   0xffffffff81400154 <__switch_to_asm+4>:	push   %r13
+   0xffffffff81400156 <__switch_to_asm+6>:	push   %r14
+   0xffffffff81400158 <__switch_to_asm+8>:	push   %r15
+   0xffffffff8140015a <__switch_to_asm+10>:	mov    %rsp,0x658(%rdi)
+   0xffffffff81400161 <__switch_to_asm+17>:	mov    0x658(%rsi),%rsp
+   0xffffffff81400168 <__switch_to_asm+24>:	pop    %r15
+   0xffffffff8140016a <__switch_to_asm+26>:	pop    %r14
+   0xffffffff8140016c <__switch_to_asm+28>:	pop    %r13
+   0xffffffff8140016e <__switch_to_asm+30>:	pop    %r12
+   0xffffffff81400170 <__switch_to_asm+32>:	pop    %rbx
+   0xffffffff81400171 <__switch_to_asm+33>:	pop    %rbp
+   0xffffffff81400172 <__switch_to_asm+34>:	jmp    0xffffffff81011299 <__switch_to>
+   0xffffffff81400177:	nopw   0x0(%rax,%rax,1)
+   0xffffffff81400180 <ret_from_fork>:	mov    %rax,%rdi
+   0xffffffff81400183 <ret_from_fork+3>:	call   0xffffffff81040841 <schedule_tail>
+RSP before=ffffffff81a03d40 next_saved=ffffc90000007f20
+__switch_to_asm () at arch/x86/entry/entry_64.S:316
+316		popq	%r15
+RSP after=ffffc90000007f20 prev_saved=ffffffff81a03d10 next_saved=ffffc90000007f20
+=> 0xffffffff81400168 <__switch_to_asm+24>:	pop    %r15
+[Inferior 1 (process 1) detached]
+
+
+gdb_exit= 0

@@ -1,0 +1,14 @@
+execve("./build/exec_demo", ["./build/exec_demo"], 0x7ffee987ade8 /* 28 vars */) = 0
+clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLDstrace: Process 2863 attached
+, child_tidptr=0x731f32a8ca10) = 2863
+[pid  2862] wait4(2863, BEFORE execve: pid=2863
+ <unfinished ...>
+[pid  2863] execve("./build/exec_demo", ["./build/exec_demo", "child"], 0x7ffe4b411e68 /* 28 vars */) = 0
+AFTER execve: pid=2863 argc=2 argv[1]=child
+[pid  2863] +++ exited with 0 +++
+<... wait4 resumed>[{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 2863
+--- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2863, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+PARENT pid=2862 child=2863 exit=0
+execve("/definitely-not-present-week6", ["missing"], 0x7ffe4b411e68 /* 28 vars */) = -1 ENOENT (没有那个文件或目录)
+FAILED execve: return=-1 errno=2 (No such file or directory); original program continues
++++ exited with 0 +++
