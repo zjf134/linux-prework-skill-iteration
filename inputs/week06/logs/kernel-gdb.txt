@@ -1,0 +1,84 @@
+0x000000000000fff0 in ?? ()
+Temporary breakpoint 1 at 0xffffffff81400000: file arch/x86/entry/entry_64.S, line 153.
+
+Temporary breakpoint 1, entry_SYSCALL_64 () at arch/x86/entry/entry_64.S:153
+153		swapgs
+
+=== A: SYSCALL ENTRY, getpid number=39 ===
+rax            0x27                39
+cs             0x10                16
+rip            0xffffffff81400000  0xffffffff81400000 <entry_SYSCALL_64>
+rcx            0x44ebdb            4516827
+r11            0x246               582
+Temporary breakpoint 2 at 0xffffffff81000ce7: file arch/x86/entry/common.c, line 279.
+
+Temporary breakpoint 2, do_syscall_64 (nr=39, regs=0xffffc90000007f58) at arch/x86/entry/common.c:279
+279	{
+
+=== B: DISPATCH and saved user context ===
+$1 = 39
+orig_ax=39 ax=-38 user_cs=0x33 user_ss=0x2b
+user_ip=0x44ebdb user_sp=0x7ffd74123c28
+$2 = 0xffffffff81036017
+Temporary breakpoint 3 at 0xffffffff81036017: file kernel/sys.c, line 892.
+
+Temporary breakpoint 3, __x64_sys_getpid (__unused=0xffffc90000007f58) at kernel/sys.c:892
+892	{
+
+=== C: KERNEL SERVICE ===
+#0  __x64_sys_getpid (__unused=0xffffc90000007f58) at kernel/sys.c:892
+#1  0xffffffff81000d52 in do_syscall_64 (nr=<optimized out>, regs=0xffffc90000007f58) at arch/x86/entry/common.c:290
+#2  0xffffffff81400079 in entry_SYSCALL_64 () at arch/x86/entry/entry_64.S:175
+#3  0x0000000000000001 in ?? ()
+887	 * which case the tgid is the same in all threads of the same group.
+888	 *
+889	 * This is SMP safe as current->tgid does not change.
+890	 */
+891	SYSCALL_DEFINE0(getpid)
+892	{
+893		return task_tgid_vnr(current);
+894	}
+895
+896	/* Thread ID - the internal kernel "pid" */
+0xffffffff81000d52 in do_syscall_64 (nr=<optimized out>, regs=0xffffc90000007f58) at arch/x86/entry/common.c:290
+290			regs->ax = sys_call_table[nr](regs);
+Value returned is $3 = 1
+
+=== D: SERVICE RETURN VALUE ===
+$4 = 1
+Temporary breakpoint 4 at 0xffffffff81000ca4: file arch/x86/entry/common.c, line 254.
+
+Temporary breakpoint 4, syscall_return_slowpath (regs=0xffffc90000007f58) at arch/x86/entry/common.c:254
+254	{
+
+=== E: RETURN WORK CHECK ===
+$5 = 1
+$6 = 0x33
+$7 = 0x44ebdb
+Temporary breakpoint 5 at 0xffffffff814000de: file arch/x86/entry/entry_64.S, line 253.
+
+Temporary breakpoint 5, entry_SYSCALL_64 () at arch/x86/entry/entry_64.S:253
+253		POP_REGS pop_rdi=0 skip_r11rcx=1
+
+=== F: RETURN TO USER ===
+$8 = 1
+=> 0xffffffff814000de <entry_SYSCALL_64+222>:	pop    %r15
+   0xffffffff814000e0 <entry_SYSCALL_64+224>:	pop    %r14
+   0xffffffff814000e2 <entry_SYSCALL_64+226>:	pop    %r13
+Temporary breakpoint 6 at 0xffffffff8140014d: file arch/x86/entry/entry_64.S, line 275.
+
+Temporary breakpoint 6, 0xffffffff8140014d in entry_SYSCALL_64 () at arch/x86/entry/entry_64.S:275
+275		USERGS_SYSRET64
+
+=== G: EXECUTE SYSRETQ ===
+=> 0xffffffff8140014d <entry_SYSCALL_64+333>:	sysretq
+cs             0x10                16
+rax            0x1                 1
+rcx            0x44ebdb            4516827
+0x000000000044ebdb in ?? ()
+
+=== H: BACK IN USER MODE ===
+cs             0x33                51
+rip            0x44ebdb            0x44ebdb
+rax            0x1                 1
+[Inferior 1 (process 1) detached]
