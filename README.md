@@ -4,7 +4,7 @@
 
 ## 运行方式
 
-当前版本是 [Skill v2](skill/v2/skill.md)，第四周试用输出见 [v2 送审稿](output/v2/generated.md)。
+当前版本是 [Skill v3](skill/v3/skill.md)，第五周试用输出见 [v3 送审稿](output/v3/generated.md)。
 
 1. 选定 `skill/vN/skill.md`，在 Codex 中明确要求使用该版本一次。若要按已安装的 Codex Skill 调用，将所选版本复制为 `linux-kernel-prework/SKILL.md` 后再安装。调用时提供本仓库根目录，供 Skill 定位历史作业样例。
 2. 提供当周题目、教材或视频学习材料、实验日志和相关代码。材料整理在 `inputs/` 中。同时提供 [历史作业使用说明](inputs/history/skill-guidance.md)，根据当周任务从 [30 份本人作业样例](inputs/history/coursework.md) 选参考。按该版本生成初稿，保存到 `output/vN/generated.md`，提交原稿后发给本人审阅。
