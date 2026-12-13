@@ -1,0 +1,39 @@
+The target architecture is set to "i386:x86-64".
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0xffffffff8223122b in ?? ()
+Hardware assisted breakpoint 1 at 0xffffffff81500700
+Hardware assisted breakpoint 2 at 0xffffffff81590bc0
+Hardware assisted breakpoint 3 at 0xffffffff81593e10
+Hardware assisted breakpoint 4 at 0xffffffff81054900
+
+--- static ELF ---
+
+Breakpoint 1, 0xffffffff81500700 in ?? ()
+execve filename: 0x4ba0b9:	"./hello-static"
+
+Breakpoint 2, 0xffffffff81590bc0 in ?? ()
+hit load_elf_binary, PC=0xffffffff81590bc0
+
+Breakpoint 4, 0xffffffff81054900 in ?? ()
+start_thread: old user RIP=0x49b30b, new RIP=0x401620
+Hardware assisted breakpoint 5 at 0xffffffff8159188d
+
+Temporary breakpoint 5, 0xffffffff8159188d in ?? ()
+static pt_regs: RIP=0x401620 RSP=0x7ffc34968720
+
+--- dynamic ELF ---
+
+Breakpoint 1, 0xffffffff81500700 in ?? ()
+execve filename: 0x4ba0c8:	"./hello-dynamic"
+
+Breakpoint 2, 0xffffffff81590bc0 in ?? ()
+hit load_elf_binary, PC=0xffffffff81590bc0
+
+Breakpoint 4, 0xffffffff81054900 in ?? ()
+start_thread: old user RIP=0x49b30b, new RIP=0x7658e819b290
+Hardware assisted breakpoint 6 at 0xffffffff8159188d
+
+Temporary breakpoint 6, 0xffffffff8159188d in ?? ()
+dynamic pt_regs: RIP=0x7658e819b290 RSP=0x7ffd0f4cd730
+[Inferior 1 (process 1) detached]
