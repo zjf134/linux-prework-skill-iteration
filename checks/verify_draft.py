@@ -94,7 +94,27 @@ def elf_entry(text):
     return "已核对两个样本的 RIP 和解释器入口关系"
 
 
-CASES = {"v4": return_path, "v5": exec_and_stack, "v6": elf_entry}
+def switch_claims(text):
+    cases = (("X1", "02-x86-schedule"), ("X2", "03-x86-stack"),
+             ("A1", "05-arm64-schedule"), ("A2", "06-arm64-stack"))
+    for label, file in cases:
+        data = readlog(9, file + ".txt")
+        prev, next_pid = match(r"SWITCH prev=(\d+)\(.+?\) state=1 next=(\d+)\(", data)
+        waiting, = match(r"waits for child pid=(\d+)", data)
+        row = match(r"^\| " + label + r" \| (\d+) → (\d+) \| (\d+) \|", text)
+        require((prev, next_pid, waiting) == row, f"{label} 的切换对象与等待对象对不上")
+        reg = "RSP" if label.startswith("X") else "SP"
+        old, target = match(fr"STACK old {reg}=(\w+) next saved {reg}=(\w+)", data)
+        new, saved = match(fr"STACK new {reg}=(\w+) prev saved {reg}=(\w+)", data)
+        require(new == target and int(old, 16) - int(saved, 16) == (48 if reg == "RSP" else 0),
+                f"{label} 的保存或加载关系不成立")
+        if label.endswith("2"):
+            require(match(fr"^{label}  old=(\w+)  saved=(\w+)  new=next=(\w+)", text)
+                    == (old, saved, new), f"{label} 的栈值不符")
+    return "已核对四场切换、等待对象以及双架构栈值"
+
+
+CASES = {"v4": return_path, "v5": exec_and_stack, "v6": elf_entry, "v7": switch_claims}
 
 
 def verify(path):
