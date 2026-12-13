@@ -1,2 +1,4 @@
 * text=auto eol=lf
 handmade/homework1.md -text
+*.pdf binary
+*.png binary
