@@ -39,6 +39,49 @@ def readlog(week, name):
     return (ROOT / "inputs" / f"week{week:02}" / "logs" / name).read_text(encoding="utf8")
 
 
+def source_notes(week):
+    return (ROOT / "inputs" / f"week{week:02}" / "source-notes.md").read_text(encoding="utf8")
+
+
+def rotation(text):
+    notes = source_notes(3)
+    start, stop, step = match(r"从 (\d+) 至 (\d+)，每次递增 (\d+)", notes)
+    count, = match(r"pid 1: yield at loop (\d+)", notes)
+    require(match(r"请求从 (\d+) 到 (\d+)，每次增加 (\d+)", text) == (start, stop, step)
+            and int(step) > 0 and (int(stop) - int(start)) % int(step) == 0, "v1 的调度节拍有误")
+    require(match(r"任务 1 在 .loop (\d+)", text)[0] == count and
+            match(r"(\d → \d → \d → \d → \d)", notes) == match(r"(\d → \d → \d → \d → \d)", text),
+            "v1 的轮转顺序或恢复计数有误")
+    return "节拍、轮转和计数与原图摘录一致"
+
+
+def boot(text):
+    notes = source_notes(4)
+    address, = match(r"-gdb tcp:([\d.:]+) -S", notes)
+    steps = re.findall(r"tbreak (\w+)", notes)
+    require(steps and steps == re.findall(r"^tbreak (\w+)", text, re.M)
+            and match(r"target remote ([\d.:]+)", text)[0] == address,
+            "v2 调试地址或断点顺序有误")
+    expected = match(r'init_filename.*?"(/[^"]+)"', notes)
+    require(match(r'init_filename.*?"(/[^"]+)"', text) == expected, "v2 请求路径有误")
+    require(match(r"version. 显示 .([\d.]+).，.pid. 显示 .(\d+)", text)
+            == match(r"version. 返回 .([\d.]+).，.pid. 返回 .(\d+)", notes), "v2 独立场次的输出有误")
+    return "断点、路径与独立启动场次均与归档摘录一致"
+
+
+def syscall(text):
+    notes = source_notes(5)
+    require(match(r"getpid\(\). 均返回 (\d+)", notes) == match(r"都返回 (\d+)", text), "v3 strace PID 错误")
+    for label, a, b in (("i386", "EAX", "EAX"), ("ARM64", "X8", "X0")):
+        source = match(fr"{a}=(\d+)[、，]返回后 {b}=(\d+)", notes)
+        observed = match(fr"{a} 为(?:调用号 )? *(\d+)[^\n]*?{b} 为(?:结果 )? *(\d+)", text)
+        require(source == observed, f"v3 {label} 的寄存器或返回值错误")
+    father, child = match(r"分别保留 (\d+) 和 (\d+)", notes)
+    require(match(r"子进程将变量改为 (\d+)，父进程.*?仍是 (\d+)", text) == (child, father),
+            "v3 父子变量记录有误")
+    return "strace、两场寄存器和父子变量与原图摘录一致"
+
+
 def return_path(text):
     data = readlog(6, "kernel-gdb.txt")
     nr, user = match(r"orig_ax=(\d+).*?\nuser_ip=(0x[\da-f]+)", data)
@@ -114,7 +157,8 @@ def switch_claims(text):
     return "已核对四场切换、等待对象以及双架构栈值"
 
 
-CASES = {"v4": return_path, "v5": exec_and_stack, "v6": elf_entry, "v7": switch_claims}
+CASES = {"v1": rotation, "v2": boot, "v3": syscall,
+         "v4": return_path, "v5": exec_and_stack, "v6": elf_entry, "v7": switch_claims}
 
 
 def verify(path):
@@ -122,7 +166,7 @@ def verify(path):
     text = path.read_text(encoding="utf-8")
     require(text.strip(), "文档为空")
     count = local_assets(path, text)
-    fn = CASES.get(path.parent.name)
+    fn = CASES.get(path.parent.name) if path.parent.parent == ROOT / "output" and path.name == "generated.md" else None
     result = fn(text) if fn else "未登记数值规则，需按原件复核"
     return f"{path.parent.name}/{path.name}  本地引用 {count}  {result}"
 
