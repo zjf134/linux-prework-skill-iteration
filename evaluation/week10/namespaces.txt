@@ -1,0 +1,15 @@
+$ readlink /proc/self/ns/{uts,pid,cgroup}
+uts:[4026531838]
+pid:[4026531836]
+cgroup:[4026531835]
+$ unshare --user --map-root-user --uts --pid --fork --mount-proc \
+  bash -c 'hostname week10-demo && hostname; ps -o pid,ppid,comm -p 1; \
+  readlink /proc/self/ns/{uts,pid,cgroup}'
+week10-demo
+    PID    PPID COMMAND
+      1       0 bash
+uts:[4026532424]
+pid:[4026532425]
+cgroup:[4026531835]
+$ readlink /proc/self/ns/uts
+uts:[4026531838]

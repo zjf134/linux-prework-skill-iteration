@@ -1,0 +1,6 @@
+$ stat -fc %T /sys/fs/cgroup
+cgroup2fs
+$ cat /proc/self/cgroup
+0::/user.slice/user-1000.slice/session-6.scope
+$ cat /sys/fs/cgroup/cgroup.controllers
+cpuset cpu io memory hugetlb pids rdma misc

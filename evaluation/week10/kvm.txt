@@ -1,0 +1,7 @@
+$ . /etc/os-release; echo "$PRETTY_NAME"; uname -rm
+Ubuntu 22.04.3 LTS
+6.8.0-138-generic x86_64
+$ grep -m1 -Eo '\b(vmx|svm)\b' /proc/cpuinfo || echo 'No vmx/svm flag exposed'
+No vmx/svm flag exposed
+$ ls -l /dev/kvm
+ls: cannot access '/dev/kvm': No such file or directory
