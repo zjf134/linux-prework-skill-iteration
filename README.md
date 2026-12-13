@@ -1,21 +1,56 @@
-# 《Linux内核原理与分析》预习作业 Skill 迭代
+# 《Linux 内核原理与分析》预习作业 Skill 迭代
 
-本学期第一周未上课。第二周《实验一》计为第一次预习作业，后续从第三周起测试预习作业 Skill。
+[九页总结报告 PDF](output/pdf/AI-Skill-迭代开发总结报告.pdf) · [报告源稿](report/final-analysis.md) · [Skill v7](skill/v7/skill.md) · [逐版审阅入口](report/review.md)
+
+第一周未上课。第二周的[《实验一》](handmade/README.md)作为第一次预习，第三至第九周依次检验 v1 至 v7。原学习仓库继续保留。这里独立记录从历史作业提炼写法、修改提示词、生成预习稿和验证结果的过程。Skill 是可直接阅读的 Markdown 指令，没有训练模型权重。
+
+## 七版原稿
+
+| 版本 | 预习主题 | 依据与设计 | 记录 |
+| --- | --- | --- | --- |
+| [v1](skill/v1/skill.md) | [第三周 · 时间片轮转](output/v1/generated.md) | [证据](inputs/week03/source-notes.md) · [设计](skill/v1/changelog.md) | [v1 到 v2](feedback/v1-to-v2.md) |
+| [v2](skill/v2/skill.md) | [第四周 · 内核启动](output/v2/generated.md) | [证据](inputs/week04/source-notes.md) · [设计](skill/v2/changelog.md) | [v2 到 v3](feedback/v2-to-v3.md) |
+| [v3](skill/v3/skill.md) | [第五周 · getpid 与 fork](output/v3/generated.md) | [证据](inputs/week05/source-notes.md) · [设计](skill/v3/changelog.md) | [v3 到 v4](feedback/v3-to-v4.md) |
+| [v4](skill/v4/skill.md) | [第六周 · 内核返回路径](output/v4/generated.md) | [证据](inputs/week06/source-notes.md) · [设计](skill/v4/changelog.md) | [v4 到 v5](feedback/v4-to-v5.md) |
+| [v5](skill/v5/skill.md) | [第七周 · 执行与换栈](output/v5/generated.md) | [证据](inputs/week07/source-notes.md) · [设计](skill/v5/changelog.md) | [v5 到 v6](feedback/v5-to-v6.md) |
+| [v6](skill/v6/skill.md) | [第八周 · ELF 解释器](output/v6/generated.md) | [证据](inputs/week08/source-notes.md) · [设计](skill/v6/changelog.md) | [v6 到 v7](feedback/v6-to-v7.md) |
+| [v7](skill/v7/skill.md) | [第九周 · 双架构调度](output/v7/generated.md) | [证据](inputs/week09/source-notes.md) · [设计](skill/v7/changelog.md) | [首尾与同题对照](evaluation/results.md) |
 
 ## 运行方式
 
-当前版本是 [Skill v3](skill/v3/skill.md)，第五周试用输出见 [v3 送审稿](output/v3/generated.md)。
+将项目根目录交给支持文件读取的 AI，指定一个版本和材料目录。下面的试用会把新文件存到临时目录，保留首次归档的输出。
 
-1. 选定 `skill/vN/skill.md`，在 Codex 中明确要求使用该版本一次。若要按已安装的 Codex Skill 调用，将所选版本复制为 `linux-kernel-prework/SKILL.md` 后再安装。调用时提供本仓库根目录，供 Skill 定位历史作业样例。
-2. 提供当周题目、教材或视频学习材料、实验日志和相关代码。材料整理在 `inputs/` 中。同时提供 [历史作业使用说明](inputs/history/skill-guidance.md)，根据当周任务从 [30 份本人作业样例](inputs/history/coursework.md) 选参考。按该版本生成初稿，保存到 `output/vN/generated.md`，提交原稿后发给本人审阅。
-3. 收到本人的批注或修改后，把审阅后的文本保存为 `output/vN/human-edited.md`，随相关段落附上 `[修改原因：…]`。根据实际批注写 `feedback/vN-to-v(N+1).md`，再修改下一版 Skill。教师评分和这次迭代的人工审阅各自引用其来源。
-4. 按真实操作日期提交。提交标题用 `[phase] 简短描述`，正文说明改了什么以及为什么。新版本保存在独立目录，关键节点用 Git tag 标记。
+> 按照 skill/v7/skill.md 工作，阅读 inputs/week09/source-notes.md 和对应实验记录。解释父进程等待谁、CPU 实际切向谁，以及两种架构如何核对新栈。用中文生成 tmp/replay/generated.md，引用图片时用相对路径。保留待补项，交给我审阅。
 
-## 课程周次与版本
+如需按已安装的 Codex Skill 调用，将所选的 `skill.md` 复制为 `linux-kernel-prework/SKILL.md` 后再安装。按需从[历史作业索引](inputs/history/coursework.md)和[样例使用方法](inputs/history/skill-guidance.md)挑选写法。独立使用时可只提供当周题面及记录。
 
-- 第二周是历史基线，见 [《实验一》及来源](handmade/README.md)。
-- 第三至第九周依次对应 v1 至 v7。按老师评分表记录六次相邻版本改动，再完成 v7 与 v1 的对照。
-- 终版对照使用同一套输入，并记录证据引用、技术准确性、题目覆盖及人工修改情况。课程周次不同的稿件可记录改进，但用同输入对照评估版本差异。
-- 七轮审阅结束后整理 `report/final-analysis.md` 和报告 PDF，并同步到独立私有仓库。
+## 怎样检查结果
 
-每轮的生成稿均交本人审阅，个人反思和人工批注由本人提供。按用户请求先做的技术自查与优化会注明依据和人工审阅状态。
+完整克隆本仓库，保留标签和提交记录。在根目录使用 Git 和 Python 3.9 以上版本。下列检查只读取归档文件，不会重启虚拟机。
+
+```bash
+python -X utf8 checks/verify_draft.py
+python -X utf8 checks/test_iteration.py
+git diff skill-v1:skill/v1/skill.md skill-v7:skill/v7/skill.md
+```
+
+[同题判据](evaluation/criteria.md)在复测前提交。各版各生成一次，八项语义判据的覆盖数为 5、5、7、7、7、7、8。语义由 AI 核对，脚本验证表中计算、原稿、输入、标签、链接与已登记实验关系，并检查错误样本能否被发现。新题采用其他表达形式时，数值规则需要按实际材料另行登记。
+
+[实验分支的对照](evaluation/elf-experiment.md)保留了两个入口判据及一个错误基址的计算。[Git 差异](report/git-evolution.md)给出相邻版本的增删行数和首尾全文差异。行数只描述文本改动。
+
+## 导出报告
+
+本仓库提供可直接阅读的 PDF。需要重新导出时，使用完整 Git 克隆、Python、ReportLab 和 Windows 字体。脚本读取源稿、同题结果、版本标签及 Git diff。可用环境变量 `PREWORK_FONTS` 指向包含微软雅黑、Arial 和 Consolas 的字体目录。默认读取 Windows 字体目录。本次导出使用 ReportLab 5.0.1。
+
+```bash
+python -m pip install reportlab
+python -X utf8 report/build_report.py
+```
+
+## 材料范围与审阅状态
+
+`skill-v1` 至 `skill-v7` 对应各版原稿，`final-report` 标识这次总结报告导出。日期采用实际提交时间。历史报告、云班课参与记录和本次生成稿在各周输入中区分。该仓库为私有，读者须有仓库访问权才能打开报告中的 GitHub 链接。
+
+- 第二周原作业保留原 Git 对象，使用 `phase1-baseline`。独立完成情况与当时的真实反思须据实补充。尚无 `handmade/reflection.md` 或 `phase1-handmade` 标签。
+- 六次相邻改动有技术复核依据。七份原稿仍待本人批注。收到实际修改后，在对应版本另存 `human-edited.md`，用方括号说明原因，并按真实审阅日期追加反馈。不得将事后修改记为早期已完成。
+- [历史学习记录](report/learning-records.md)供总结引用。本次迭代的个人收获仍待本人补充。
