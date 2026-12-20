@@ -3,9 +3,11 @@ import os
 import re
 import subprocess
 from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import quote
 
+import pymupdf
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics as fm
@@ -16,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "report/final-analysis.md"
 OUT = ROOT / "output/pdf/AI-Skill-迭代开发总结报告.pdf"
 URL = "https://github.com/zjf134/linux-prework-skill-iteration"
+RELEASE = "final-report-r2"
+FIGURES = {}
 FONTS = Path(os.environ.get("PREWORK_FONTS", "C:/Windows/Fonts"))
 for alias, file in (("C", "msyh.ttc"), ("B", "msyhbd.ttc"),
                     ("M", "consola.ttf"), ("MB", "consolab.ttf"),
@@ -110,7 +114,7 @@ def link_for(target):
         raise FileNotFoundError(file)
     p = file.relative_to(ROOT).as_posix()
     version = re.match(r"(?:output|skill)/(v[1-7])/", p)
-    ref = "skill-" + version[1] if version else "main"
+    ref = "skill-" + version[1] if version else RELEASE
     return f"{URL}/blob/{ref}/" + quote(p, safe="/")
 
 
@@ -187,13 +191,13 @@ def cover(title, sub, who):
     rect(0, 0, W, 214, INK)
     rect(L, 37, 28, 3, GREEN)
     write(L+38, 42, "LINUX   /   KERNEL     •     2026", "AB", 9.5, "#A5E8DA")
-    write(R, 42, "技术复核版    /    v1 - v7", "B", 9.7, "#B5EBDD", "right")
+    write(R, 42, "第二次技术复核    /    2026.12.20", "B", 9.7, "#B5EBDD", "right")
     write(L, 108, title, "B", 35, WHITE)
     write(L, 145, sub, "C", 16.3, "#D5E6EC")
     write(L, 188, who, "C", 10, "#C4DDE4")
     for j, val in enumerate(SCORES):
         x = R - 95 + j*15
-        bh = (val - 3)*13.4
+        bh = val*8.4
         rect(x, 185-bh, 7.5, bh, GREEN if j == 6 else "#407280")
 
 
@@ -292,15 +296,16 @@ def stacks(y):
 def diffchart(y):
     write(L, y+10, "相邻版本的 Skill 指令行数变化", "B", 9.8, MUTED)
     write(R, y+10, "新增 / 删除", "C", 9.2, MUTED, "right")
+    scale = 23.0 / max(max(row) for row in NUMSTAT)
     for i, (add, rem) in enumerate(NUMSTAT):
         x = L+(i+.5)*D/6
         zero = y+53
         line(L+i*D/6+3, zero, L+(i+1)*D/6-3, zero, LINE, .8)
-        rect(x-6, zero-add*1.48, 12, add*1.48, TEAL)
+        rect(x-6, zero-add*scale, 12, add*scale, TEAL)
         if rem:
-            rect(x-6, zero+.7, 12, rem*1.3, "#CF7754")
-        write(x+10, zero-add*1.48+5, f"+{add}", "MB", 8.5, TEAL)
-        write(x+10, zero+max(9,rem*1.3), f"-{rem}" if rem else "0", "MB", 8.5, RED)
+            rect(x-6, zero+.7, 12, rem*scale, "#CF7754")
+        write(x+10, zero-add*scale+5, f"+{add}", "MB", 8.5, TEAL)
+        write(x+10, zero+max(9,rem*scale), f"-{rem}" if rem else "0", "MB", 8.5, RED)
         write(x, y+92, f"v{i+1}  →  v{i+2}", "C", 9.1, INK, "center")
     return y+99
 
@@ -389,9 +394,13 @@ def content(blocks, index, fs, gap):
                 y += 3
             write(L, y+fs+2, b[3:], "B", fs+2.4, TEAL)
             y += fs+3+gap*.75
-        elif b.startswith("<!--"):
-            key = b[5:-4]
-            y = {"curve": curve, "flow": flow, "stacks": stacks, "diff": diffchart}[key](y)+gap
+        elif b.startswith("!["):
+            # The Markdown preview uses the very same drawings as the PDF.
+            key = re.fullmatch(r"!\[.+?\]\(figures/(\w+)\.png\)", b)[1]
+            bottom = {"curve": curve, "flow": flow, "stacks": stacks, "diff": diffchart}[key](y)
+            if C:
+                FIGURES[key] = (index - 1, (L-5, y-5, R+5, bottom+5))
+            y = bottom + gap
         elif b.startswith("|"):
             y = table(y, b, index, fs)+gap
         elif b.startswith("```"):
@@ -405,12 +414,14 @@ def content(blocks, index, fs, gap):
 
 def render():
     global C
+    FIGURES.clear()
     OUT.parent.mkdir(exist_ok=True, parents=True)
     pages = SOURCE.read_text(encoding="utf8").strip().split("\n\n---\n\n")
     assert len(pages) == 9
-    cv = Canvas(str(OUT), pagesize=A4, pageCompression=1, invariant=0, lang="zh-CN")
+    pdf = BytesIO()
+    cv = Canvas(pdf, pagesize=A4, pageCompression=1, invariant=0, lang="zh-CN")
     cv.setTitle("AI Skill 迭代开发 | Linux 内核预习作业的七轮验证")
-    cv.setSubject("七版 Skill 的逐版检查、同题复测和 Git 记录")
+    cv.setSubject("七版 Skill 的逐版检查、同题复测和 Git 记录 | " + RELEASE)
     cv.setAuthor("张俊峰")
     cv.setCreator("report/build_report.py")
     cv.showOutline()
@@ -441,6 +452,15 @@ def render():
         cv.showPage()
         C = None
     cv.save()
+    if set(FIGURES) != {"curve", "flow", "stacks", "diff"}:
+        raise ValueError("报告图表不齐全")
+    folder = SOURCE.parent / "figures"
+    folder.mkdir(exist_ok=True)
+    with pymupdf.open(stream=pdf.getvalue(), filetype="pdf") as doc:
+        for key, (page, clip) in FIGURES.items():
+            path = folder / f"{key}.png"
+            doc[page].get_pixmap(matrix=pymupdf.Matrix(3, 3), clip=clip).save(str(path))
+    OUT.write_bytes(pdf.getvalue())
     print(OUT)
 
 

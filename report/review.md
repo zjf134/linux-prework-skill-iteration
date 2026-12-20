@@ -1,16 +1,29 @@
 # 七轮原稿审阅
 
-每行打开对应原稿、输入与设计说明。以下是便于核对的问题，均由技术自查提出。未替本人选择要改的地方。审阅时指出要改的段落、希望改成什么和原因即可。
+点周次直达原稿中的对应段落。每行还附当周输入、设计和复查依据。问题由技术自查提出，七轮均待本人审阅。可逐版记录原句、改法及原因。
 
-| 版本 | 原稿与证据 | 值得核对的地方 |
-| --- | --- | --- |
-| [v1](../skill/v1/skill.md) | [第三周](../output/v1/generated.md) · [输入](../inputs/week03/source-notes.md) | 教材和视频的说法是否有学习笔记支持？调度请求与实际换栈是否讲清？ |
-| [v2](../skill/v2/skill.md) | [第四周](../output/v2/generated.md) · [输入](../inputs/week04/source-notes.md) | 怎样交代调试镜像和独立启动两场记录？ |
-| [v3](../skill/v3/skill.md) | [第五周](../output/v3/generated.md) · [输入](../inputs/week05/source-notes.md) | 哪个调用约定最需要解释？ARM64 部分还缺哪种验证？ |
-| [v4](../skill/v4/skill.md) | [第六周](../output/v4/generated.md) · [输入](../inputs/week06/source-notes.md) | 哪些步骤最能说明系统调用怎样返回？哪部分可以进一步精简？ |
-| [v5](../skill/v5/skill.md) | [第七周](../output/v5/generated.md) · [输入](../inputs/week07/source-notes.md) | 对 PID 和换栈的解释是否符合自己当时的理解？ |
-| [v6](../skill/v6/skill.md) | [第八周](../output/v6/generated.md) · [输入](../inputs/week08/source-notes.md) | 如何解释文件存在仍然失败？哪些检查应在来宾中另做？ |
-| [v7](../skill/v7/skill.md) | [第九周](../output/v7/generated.md) · [输入](../inputs/week09/source-notes.md) | 从等待对象到实际下一任务的推理是否充分？对照 v1 哪个改动最有用？ |
+| Skill | 预习原稿 | 审阅时可以核对的问题 | 设计与依据 |
+| --- | --- | --- | --- |
+| [v1](../skill/v1/skill.md) | [第三周 · 学习要点](../output/v1/generated.md#学习要点) | 哪段课程笔记能支持开头对教材和视频的归纳？哪些话只来自实验？ | [输入](../inputs/week03/source-notes.md) · [设计](../skill/v1/changelog.md) · [反馈](../feedback/v1-to-v2.md) |
+| [v2](../skill/v2/skill.md) | [第四周 · 调试信息](../output/v2/generated.md#定位-gdb-找不到源码行的原因) | 能否从截图判断哪一份镜像带有符号？还需要复跑哪条命令？ | [输入](../inputs/week04/source-notes.md) · [设计](../skill/v2/changelog.md) · [反馈](../feedback/v2-to-v3.md) |
+| [v3](../skill/v3/skill.md) | [第五周 · 课程材料](../output/v3/generated.md#待核对的课程材料) | 有哪些课件或笔记可以补入？ARM64 的用户态记录能支持哪一步？ | [输入](../inputs/week05/source-notes.md) · [设计](../skill/v3/changelog.md) · [反馈](../feedback/v3-to-v4.md) |
+| [v4](../skill/v4/skill.md) | [第六周 · 返回路径](../output/v4/generated.md#从调用号-39-到返回值-1) | 哪两处读数说明已经返回用户态？还缺什么才能说发生了调度切换？ | [输入](../inputs/week06/source-notes.md) · [设计](../skill/v4/changelog.md) · [反馈](../feedback/v4-to-v5.md) |
+| [v5](../skill/v5/skill.md) | [第七周 · 两组 PID](../output/v5/generated.md#为什么两次执行的-pid-对不上) | 执行新程序与创建新进程，当时容易混淆的是哪一步？哪句话最需要改？ | [输入](../inputs/week07/source-notes.md) · [设计](../skill/v5/changelog.md) · [反馈](../feedback/v5-to-v6.md) |
+| [v6](../skill/v6/skill.md) | [第八周 · 入口地址](../output/v6/generated.md#新程序从哪里开始执行) | 进一步解释动态版入口时，怎样说明为什么不能用菜单场次的基址？ | [输入](../inputs/week08/source-notes.md) · [设计](../skill/v6/changelog.md) · [反馈](../feedback/v6-to-v7.md) |
+| [v7](../skill/v7/skill.md) | [第九周 · 调度对象](../output/v7/generated.md#等待对象和实际运行的任务) | X2 哪两行说明等待对象与实际下一任务不同？对照 v1，哪项改动最有用？ | [输入](../inputs/week09/source-notes.md) · [设计](../skill/v7/changelog.md) · [首尾对照](../evaluation/results.md) |
+
+## 记录一次审阅
+
+每次只处理一版。保留原稿，在副本中实际修改，并把原因紧跟在改动处。以下格式供本人填写。
+
+```text
+版本与审阅日期
+原稿小节和原句
+修改后的句子 [修改原因及对应证据]
+希望下一版遵守的规则和核对办法
+```
+
+技术检查的结果见[第二次复核记录](round-2.md)。补审可以改变后续写法，原来的六份技术反馈保留原始时间和来源。
 
 ## 真实记录的归档方式
 

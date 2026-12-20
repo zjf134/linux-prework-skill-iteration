@@ -1,8 +1,10 @@
 # 《Linux 内核原理与分析》预习作业 Skill 迭代
 
-[九页总结报告 PDF](output/pdf/AI-Skill-迭代开发总结报告.pdf) · [报告源稿](report/final-analysis.md) · [Skill v7](skill/v7/skill.md) · [逐版审阅入口](report/review.md)
+[九页总结报告 PDF](output/pdf/AI-Skill-迭代开发总结报告.pdf) · [图文报告](report/final-analysis.md) · [第二次复核记录](report/round-2.md) · [逐版审阅](report/review.md) · [Skill v7](skill/v7/skill.md)
 
 第一周未上课。第二周的[《实验一》](handmade/README.md)作为第一次预习，第三至第九周依次检验 v1 至 v7。原学习仓库继续保留。这里独立记录从历史作业提炼写法、修改提示词、生成预习稿和验证结果的过程。Skill 是可直接阅读的 Markdown 指令，没有训练模型权重。
+
+**2026 年 12 月 20 日技术复核**　七版原稿保留不变。复核了 89 个归档文件和七份原稿的 43 处本地引用，27 个模拟错误均被检出。[本轮报告](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report-r2/output/pdf)与[首次导出](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report/output/pdf)分别留存。真实人工批注和个人反思仍待本人补充。
 
 ## 七版原稿
 
@@ -34,22 +36,30 @@ python -X utf8 checks/test_iteration.py
 git diff skill-v1:skill/v1/skill.md skill-v7:skill/v7/skill.md
 ```
 
-[同题判据](evaluation/criteria.md)在复测前提交。各版各生成一次，八项语义判据的覆盖数为 5、5、7、7、7、7、8。语义由 AI 核对，脚本验证表中计算、原稿、输入、标签、链接与已登记实验关系，并检查错误样本能否被发现。新题采用其他表达形式时，数值规则需要按实际材料另行登记。
+[同题判据](evaluation/criteria.md)在复测前提交。各版各生成一次，八项语义判据的[覆盖数](evaluation/results.md)为 5、5、7、7、7、7、8。语义由 AI 核对，脚本验证表中计算、原稿、输入、标签、链接与已登记实验关系。19 个正文错例与 8 个引用错例只在内存副本中测试。新题采用其他表达形式时，数值规则需要按实际材料另行登记。
 
 [实验分支的对照](evaluation/elf-experiment.md)保留了两个入口判据及一个错误基址的计算。[Git 差异](report/git-evolution.md)给出相邻版本的增删行数和首尾全文差异。行数只描述文本改动。
 
 ## 导出报告
 
-本仓库提供可直接阅读的 PDF。需要重新导出时，使用完整 Git 克隆、Python、ReportLab 和 Windows 字体。脚本读取源稿、同题结果、版本标签及 Git diff。可用环境变量 `PREWORK_FONTS` 指向包含微软雅黑、Arial 和 Consolas 的字体目录。默认读取 Windows 字体目录。本次导出使用 ReportLab 5.0.1。
+本仓库提供可直接阅读的 PDF 和带图的 Markdown。核对本次发布用 Python 3.10 或以上版本及 PyMuPDF，直接在完整克隆中运行以下命令。`--release` 会把 PDF 和 `final-report-r2` 标签里的文件逐字节比较。
+
+```bash
+python -m pip install pymupdf
+python -X utf8 checks/check_report.py --release
+```
+
+重新导出时另需 ReportLab 和微软雅黑、Arial、Consolas 字体。默认读取 Windows 字体目录，可用 `PREWORK_FONTS` 指定字体目录。脚本读取源稿、同题结果、版本标签及 Git 差异，同时刷新报告中的四张图。本次使用 ReportLab 5.0.1 和 PyMuPDF 1.28.2。新导出的 PDF 含本次生成时间，内容复查时省略 `--release`。
 
 ```bash
 python -m pip install reportlab
 python -X utf8 report/build_report.py
+python -X utf8 checks/check_report.py
 ```
 
 ## 材料范围与审阅状态
 
-`skill-v1` 至 `skill-v7` 对应各版原稿，`final-report` 标识这次总结报告导出。日期采用实际提交时间。历史报告、云班课参与记录和本次生成稿在各周输入中区分。该仓库为私有，读者须有仓库访问权才能打开报告中的 GitHub 链接。
+`skill-v1` 至 `skill-v7` 对应各版原稿，`final-report` 标识首次导出，`final-report-r2` 标识第二次技术复核。日期采用实际提交时间。历史报告、云班课参与记录和本次生成稿在各周输入中区分。该仓库为私有，读者须有仓库访问权才能打开报告中的 GitHub 链接。
 
 - 第二周原作业保留原 Git 对象，使用 `phase1-baseline`。独立完成情况与当时的真实反思须据实补充。尚无 `handmade/reflection.md` 或 `phase1-handmade` 标签。
 - 六次相邻改动有技术复核依据。七份原稿仍待本人批注。收到实际修改后，在对应版本另存 `human-edited.md`，用方括号说明原因，并按真实审阅日期追加反馈。不得将事后修改记为早期已完成。

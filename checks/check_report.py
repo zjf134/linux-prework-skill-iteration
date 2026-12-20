@@ -1,0 +1,124 @@
+"""Check the published PDF against its Markdown source and the Git archive."""
+import argparse
+from collections import Counter
+import re
+import subprocess
+from urllib.parse import quote
+
+import pymupdf
+
+from verify_draft import LINK, ROOT, local_assets, require
+
+REPO = "https://github.com/zjf134/linux-prework-skill-iteration"
+RELEASE = "final-report-r2"
+SOURCE = ROOT / "report/final-analysis.md"
+PDF = ROOT / "output/pdf/AI-Skill-迭代开发总结报告.pdf"
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def compact(text):
+    return re.sub(r"\s+", "", text)
+
+
+def visible(block):
+    if block.startswith("```"):
+        return "\n".join(block.splitlines()[1:-1])
+    if block.startswith("|"):
+        return "".join(row.replace("|", "") for row in block.splitlines()
+                       if row.strip("-| "))
+    return re.sub(r"^(?:#+|>) ", "", block)
+
+
+def check_results(pages, doc):
+    raw = (ROOT / "evaluation/results.md").read_text(encoding="utf8")
+    source = [list(map(int, line.strip("|").split("|")[1:10]))
+              for line in raw.splitlines() if line.startswith("| [v")]
+    matrix = [list(map(int, line.strip("|").split("|")[1:]))
+              for line in pages[6].splitlines() if re.match(r"^\| (?:[A-H]　|合计)", line)]
+    require(len(source) == 7 and all(sum(row[:8]) == row[8] for row in source),
+            "同题复测表的合计有误")
+    require(matrix == [list(row) for row in zip(*source)], "第 7 页的矩阵与原始复测结果不符")
+    # Chart value labels use a larger face than the axis labels.
+    pts = [s for b in doc[0].get_text("dict")["blocks"] for ln in b.get("lines", [])
+           for s in ln["spans"] if s["text"].isdigit() and abs(s["size"] - 12) < .1]
+    require([int(s["text"]) for s in sorted(pts, key=lambda s: s["bbox"][0])] == matrix[-1],
+            "封面数据点与第 7 页不符")
+    print("同题覆盖数", *matrix[-1])
+
+
+def verify_pdf(release=False):
+    pages = SOURCE.read_text(encoding="utf8").strip().split("\n\n---\n\n")
+    titles = [p.splitlines()[0][2:] for p in pages]
+    local_assets(SOURCE, "\n".join(pages))
+    tracked = set(git("ls-files", "-z").decode().split("\0"))
+    if release:
+        tag_files = set(git("ls-tree", "-r", "-z", "--name-only", RELEASE).decode().split("\0"))
+        require(git("show", f"{RELEASE}:{PDF.relative_to(ROOT).as_posix()}") == PDF.read_bytes(),
+                "本地 PDF 与发布标签不同")
+        tracked &= tag_files
+    tags = git("rev-parse", *(f"skill-v{i}^{{commit}}" for i in range(1, 8))).decode().splitlines()
+    files = set()
+    n_urls = n_jumps = 0
+    with pymupdf.open(PDF) as doc:
+        require(len(doc) == len(pages) == 9, "报告页数有误")
+        require(not doc.is_repaired and not doc.needs_pass, "PDF 需要修复或加密")
+        require(doc.get_toc() == [[1, f"{i:02d}  {t}", i] for i, t in enumerate(titles, 1)],
+                "章节书签与标题或页码不符")
+        require(RELEASE in doc.metadata["subject"], "未标明报告版本")
+        check_results(pages, doc)
+        for i, (p, raw) in enumerate(zip(doc, pages), 1):
+            require(abs(p.rect.width - 595.28) < 1 and abs(p.rect.height - 841.89) < 1,
+                    f"第 {i} 页尺寸不符")
+            text = compact(p.get_text())
+            require("\ufffd" not in text and "\x00" not in text, f"第 {i} 页有缺失字形")
+            require(text.endswith(f"{i:02d}/09"), f"第 {i} 页页码不对")
+            blocks = raw.split("\n\n")
+            for b in blocks[:-1]:
+                if b.startswith("!["):
+                    _, _, href = LINK.fullmatch(b).groups()
+                    figure = SOURCE.parent / href
+                    require(figure.relative_to(ROOT).as_posix() in tracked, f"图未归档 {href}")
+                    require(pymupdf.Pixmap(str(figure)).width >= 1000, f"图分辨率不足 {href}")
+                    files.add(href)
+                else:
+                    require(compact(visible(b)) in text, f"第 {i} 页正文与源稿不符 {b[:65]}")
+            expected = []
+            for _, label, href in LINK.findall(blocks[-1]):
+                require(compact(label) in text, f"第 {i} 页缺少链接文字 {label}")
+                if href.startswith("https://"):
+                    expected.append(href)
+                else:
+                    rel = (SOURCE.parent / href).resolve().relative_to(ROOT).as_posix()
+                    require(rel in tracked, f"链接目标未归档 {rel}")
+                    m = re.match(r"(?:output|skill)/(v[1-7])/", rel)
+                    ref = "skill-" + m[1] if m else RELEASE
+                    expected.append(f"{REPO}/blob/{ref}/{quote(rel)}")
+            if i == 3:
+                for v, sha in enumerate(tags, 1):
+                    require(sha[:7] in text, f"v{v} 提交号不符")
+                    expected += [f"{REPO}/commit/{sha}", f"{REPO}/blob/skill-v{v}/output/v{v}/generated.md"]
+            urls, jumps = [], []
+            for link in p.get_links():
+                require(link["from"] in p.rect and not link["from"].is_empty, f"第 {i} 页链接框越界")
+                if link["kind"] == pymupdf.LINK_GOTO:
+                    jumps.append(link["page"])
+                else:
+                    require(link["kind"] == pymupdf.LINK_URI, f"第 {i} 页发现异常链接类型")
+                    urls.append(link["uri"])
+            require(jumps == ([6] * 7 if i == 1 else []), f"第 {i} 页图内跳转位置错误")
+            require(Counter(urls) == Counter(expected), f"第 {i} 页仓库链接不符")
+            n_urls += len(urls)
+            n_jumps += len(jumps)
+        require(len(files) == 4, "Markdown 图表不全")
+        print(f"{len(doc)} 页正文与书签对应，{len(files)} 张图，{n_urls} 个仓库链接，{n_jumps} 处文内导航")
+        if release:
+            print(RELEASE, "存档 PDF 与本地文件一致")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release", action="store_true", help="also check files against the release tag")
+    verify_pdf(parser.parse_args().release)
