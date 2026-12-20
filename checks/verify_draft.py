@@ -1,5 +1,6 @@
 """Check Markdown assets and registered measurement claims with Python 3.9+."""
 from pathlib import Path
+import os
 import re
 import sys
 from urllib.parse import unquote, urlsplit
@@ -19,19 +20,53 @@ def match(pattern, text):
     return hit.groups()
 
 
+def check_heading(target, fragment):
+    """Check the simple, unique ATX headings used in this archive."""
+    headings = re.findall(r"^#{1,6} +(.+)$", target.read_text(encoding="utf8"), re.M)
+    slugs = {re.sub(r"[^\w\s-]", "", h.lower()).strip().replace(" ", "-") for h in headings}
+    require(unquote(fragment) in slugs, f"标题不存在 {target.name}#{fragment}")
+
+
 def local_assets(path, text):
     count = 0
+    images, sources = [], set()
+    path = Path(path).resolve()
     for is_image, caption, href in LINK.findall(text):
         if is_image:
             require(caption.strip(), "图片缺少说明")
         u = urlsplit(href)
-        if u.scheme in {"http", "https", "mailto"} or not u.path:
+        if u.scheme in {"http", "https", "mailto"}:
             continue
-        target = (path.parent / unquote(u.path)).resolve()
+        target = Path(os.path.abspath(path.parent / unquote(u.path))) if u.path else path
         require(target.is_file() and target.stat().st_size, f"引用缺失 {href}")
+        # Windows can silently accept names which fail on GitHub and Linux.
+        if target.is_relative_to(ROOT):
+            for part in (target, *target.parents):
+                if part == ROOT:
+                    break
+                require(part.name in os.listdir(part.parent), f"路径大小写不符 {href}")
+        if u.fragment and target.suffix == ".md":
+            check_heading(target, u.fragment)
+        sources.add(target)
+        if is_image:
+            images.append(target)
         if is_image and target.suffix.lower() == ".png":
-            require(target.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n", f"PNG 无效 {href}")
+            with target.open("rb") as png:
+                require(png.read(8) == b"\x89PNG\r\n\x1a\n", f"PNG 无效 {href}")
         count += 1
+    if path.parent == ROOT / "evaluation/week10" and re.fullmatch(r"v[1-7]\.md", path.name):
+        for name in ("kvm.txt", "namespaces.txt", "cgroup.txt"):
+            require(path.parent / name in sources, f"同题稿缺少独立证据 {name}")
+    if path.parent.parent == ROOT / "output" and path.name == "generated.md" and path.parent.name in CASES:
+        week = int(path.parent.name[1:]) + 2
+        folder = ROOT / "inputs" / f"week{week:02}"
+        require(folder / "source-notes.md" in sources, f"缺少第 {week} 周的材料索引")
+        # Only the seven frozen drafts have a fixed figure order. Weeks 3 and
+        # 6 open with the last image from their source index.
+        expected = [folder / name for name in re.findall(r"\((images/[^)]+\.png)\)", source_notes(week))]
+        if week in (3, 6):
+            expected = expected[-1:] + expected[:-1]
+        require(images and images == expected, f"第 {week} 周截图有缺失、重复、错序或跨周引用")
     return count
 
 
@@ -84,17 +119,23 @@ def syscall(text):
 
 def return_path(text):
     data = readlog(6, "kernel-gdb.txt")
-    nr, user = match(r"orig_ax=(\d+).*?\nuser_ip=(0x[\da-f]+)", data)
-    ip, value = match(r"BACK IN USER MODE ===\ncs\s+0x33.*\nrip\s+(0x[\da-f]+).*\nrax\s+\S+\s+(\d+)", data)
-    require(user == ip and value == match(r"Value returned is \$\d+ = (\d+)", data)[0],
-            "保存地址、服务返回值或用户态现场不一致")
-    require(match(r"RAX=(\d+)，CS=0x10", text)[0] == nr and
-            match(r"user_ip=(0x[\da-f]+)", text)[0] == user and
-            match(r"RIP=(0x[\da-f]+)，RAX=(\d+)", text) == (ip, value), "v4 返回现场与 GDB 不符")
-    return "已核对调用号、保存地址、返回地址与结果"
+    nr, kernel_cs = match(r"^rax\s+\S+\s+(\d+)\ncs\s+(\S+)", data)
+    saved = match(r"orig_ax=(\d+).*?user_cs=(\S+).*\nuser_ip=(\S+)", data)
+    cs, ip, value = match(r"BACK IN USER MODE ===\ncs\s+(\S+).*\nrip\s+(\S+).*\nrax\s+\S+\s+(\d+)", data)
+    require(saved == (nr, cs, ip) and value == match(r"Value returned is \$\d+ = (\d+)", data)[0],
+            "保存的用户现场、服务返回值或返回现场不一致")
+    require(match(r"RAX=(\d+)，CS=(0x\w+)", text) == (nr, kernel_cs) and
+            match(r"orig_ax=(\d+)，user_cs=(0x\w+)，user_ip=(0x\w+)", text) == saved and
+            match(r"读到返回值 (\d+)", text)[0] == value and
+            match(r"CS 从 (0x\w+) 变到 (0x\w+)，RIP=(0x\w+)，RAX=(\d+)", text)
+            == (kernel_cs, cs, ip, value), "v4 保存及返回现场与 GDB 不符")
+    return "已核对调用号、CS、保存地址、返回地址与结果"
 
 
 def exec_and_stack(text):
+    a_parent, a_child = match(r"父进程 (\d+)、子进程 (\d+)", source_notes(7))
+    require(match(r"场次 A 用 .*?父进程 (\d+)，子进程执行前 (\d+)，执行后 (\d+)", text)
+            == (a_parent, a_child, a_child), "v5 的场次 A 与截图摘录不符")
     data = readlog(7, "exec-strace.txt")
     before, = match(r"BEFORE execve: pid=(\d+)", data)
     after, = match(r"AFTER execve: pid=(\d+) argc=2 argv\[1\]=child", data)
@@ -111,7 +152,7 @@ def exec_and_stack(text):
     require(new == target == goal and delta == pushes * 8 and pushes > 0, "栈切换证据不一致")
     require(match(r"0x(\w+) - 0x(\w+) = (\d+) 字节", text) == (old, saved, str(delta))
             and match(r"RSP after = next_saved = 0x(\w+)", text)[0] == new, "v5 栈差或目标地址错误")
-    return "已核对 B 场 PID、回收结果及 C 场保存和载入"
+    return "已分别核对 A、B 场 PID、B 场回收及 C 场换栈"
 
 
 def elf_observations():
@@ -127,6 +168,8 @@ def elf_observations():
 
 
 def elf_entry(text):
+    expected = match(r"失败样本指定 `([^`]+)`", source_notes(8))
+    require(match(r"显示它要求 `([^`]+)`", text) == expected, "v6 失败样本的解释器路径有误")
     static, main, rip, base, offset = elf_observations()
     require(int(base, 16) + int(offset, 16) == int(rip, 16) and rip != main,
             "动态样本的入口关系不成立")
@@ -134,7 +177,7 @@ def elf_entry(text):
             match(r"动态版 AT_ENTRY = (0x\w+)", text)[0] == main and
             match(r"动态版 RIP = (0x\w+) \+ (0x\w+) = (0x\w+)", text) == (base, offset, rip),
             "v6 的 ELF 地址与图 4 不符")
-    return "已核对两个样本的 RIP 和解释器入口关系"
+    return "已核对缺失解释器路径、两个样本的 RIP 和解释器入口关系"
 
 
 def switch_claims(text):
@@ -146,6 +189,14 @@ def switch_claims(text):
         waiting, = match(r"waits for child pid=(\d+)", data)
         row = match(r"^\| " + label + r" \| (\d+) → (\d+) \| (\d+) \|", text)
         require((prev, next_pid, waiting) == row, f"{label} 的切换对象与等待对象对不上")
+        if label == "X2":
+            name, = match(r"next=\d+\(([^)]+)\)", data)
+            require(match(r"^MM prev=\w+ next=(\S+)", data)[0] == "(nil)" and
+                    match(r"^\| X2 .*?PID (\d+) 叫 `([^`]+)`，其 mm 为空", text) == (next_pid, name),
+                    "X2 的内核线程和 mm 与调试现场不符")
+            require(match(r"父进程要等的是 (\d+)，调度器这次先选了 (\d+).*?正常回收了 (\d+)", text)
+                    == (waiting, next_pid, waiting) and "parent reaped child, exit=0" in data,
+                    "X2 的正文与等待、切换、回收记录不符")
         reg = "RSP" if label.startswith("X") else "SP"
         old, target = match(fr"STACK old {reg}=(\w+) next saved {reg}=(\w+)", data)
         new, saved = match(fr"STACK new {reg}=(\w+) prev saved {reg}=(\w+)", data)
@@ -172,9 +223,7 @@ def verify(path):
 
 
 if __name__ == "__main__":
-    paths = sys.argv[1:] or sorted((ROOT / "output").glob("v*/generated.md"))
-    if not paths:
-        sys.exit("没有找到生成稿")
+    paths = sys.argv[1:] or [ROOT / "output" / name / "generated.md" for name in CASES]
     failed = False
     for target in paths:
         try:
