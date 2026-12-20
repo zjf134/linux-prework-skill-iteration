@@ -5,8 +5,14 @@
 | 记录 | 日期与说明 |
 | --- | --- |
 | [第二周预习作业 · 云班课](https://www.mosoteach.cn/web/cc-detail/4A024A48-AF02-11F1-BAE9-A088C2A30E68/act/hw-result-list/18756018-CF07-4084-B2A2-2F8E1D5C59EA) | 2026-09-27 20:55（北京时间）。提交 Markdown、PDF 和博客链接，老师评分 9/10。 |
-| [原 GitHub 提交](https://github.com/zjf134/linux-study-workspace/commit/10c938e27908082a3090098c5f2e9763dc132832) | 2026-11-05 22:22（北京时间）。独立于云班课交作业日期，是后来同步学习工作区的记录。 |
-| [原 GitHub PDF](https://github.com/zjf134/linux-study-workspace/blob/10c938e27908082a3090098c5f2e9763dc132832/shared/%E5%AE%9E%E9%AA%8C%E4%B8%80.pdf) | PDF 的 Git 对象为 `7e1f8947c0fa3326c1d44b338900a1451595e988`。与课程资料中的本地附件一致。 |
+| 原学习仓库 `10c938e`（私有） | 2026-11-05 22:22（北京时间）。独立于云班课交作业日期，是后来同步学习工作区的记录。 |
+| 原学习仓库中的 PDF（私有） | PDF 的 Git 对象为 `7e1f8947c0fa3326c1d44b338900a1451595e988`。与课程资料中的本地附件一致。 |
+
+[本仓库首次归档](https://github.com/zjf134/linux-prework-skill-iteration/commit/7db02e129077b7c7b61b7dd53228cf239519cbf8)和[《实验一》正文](homework1.md)可直接查看。云班课回执需要课程权限。可在完整克隆中运行以下命令，核对本项目首次归档与当前原稿的文件对象。
+
+```bash
+git rev-parse phase1-baseline:handmade/homework1.md HEAD:handmade/homework1.md
+```
 
 Markdown 的原 Git 对象为 `4cd97f69102d0446e26b3d662617adf448d05984`。`phase1-baseline` 标识本项目纳入这份历史作业的节点。
 

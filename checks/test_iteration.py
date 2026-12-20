@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import subprocess
 import unittest
+from check_submission import annotated_change
 from verify_draft import ROOT, CASES, local_assets, verify, elf_observations
 
 
@@ -20,6 +21,14 @@ def blobs(ref, *paths):
 
 
 class TestDrafts(unittest.TestCase):
+    def test_review_format(self):
+        draft = "记录见[图](log.png)。等待 16。\n\n```text\nPID[1]\n```"
+        self.assertFalse(annotated_change(draft, draft))
+        self.assertFalse(annotated_change(draft, draft + "\n[只加批注]"))
+        self.assertFalse(annotated_change(draft, draft.replace("等待", "父进程等待")))
+        self.assertFalse(annotated_change(draft, "重新写了一句。\n- [x] 已读"))
+        self.assertTrue(annotated_change(draft, "父进程等待 16。[补出主语以区别切换对象]"))
+
     def test_originals(self):
         for i in range(1, 8):
             with self.subTest(version=i):
