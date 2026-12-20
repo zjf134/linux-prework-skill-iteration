@@ -1,10 +1,10 @@
 # 《Linux 内核原理与分析》预习作业 Skill 迭代
 
-[九页总结报告 PDF](output/pdf/AI-Skill-迭代开发总结报告.pdf) · [图文报告](report/final-analysis.md) · [第二次复核记录](report/round-2.md) · [逐版审阅](report/review.md) · [Skill v7](skill/v7/skill.md)
+[九页总结报告 PDF](output/pdf/AI-Skill-迭代开发总结报告.pdf) · [图文报告](report/final-analysis.md) · [第二次复核记录](https://github.com/zjf134/linux-prework-skill-iteration/blob/final-report-r2/report/round-2.md) · [逐版审阅](report/review.md) · [Skill v7](skill/v7/skill.md)
 
 第一周未上课。第二周的[《实验一》](handmade/README.md)作为第一次预习，第三至第九周依次检验 v1 至 v7。原学习仓库继续保留。这里独立记录从历史作业提炼写法、修改提示词、生成预习稿和验证结果的过程。Skill 是可直接阅读的 Markdown 指令，没有训练模型权重。
 
-**2026 年 12 月 20 日技术复核**　七版原稿保留不变。复核了 89 个归档文件和七份原稿的 43 处本地引用，27 个模拟错误均被检出。[本轮报告](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report-r2/output/pdf)与[首次导出](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report/output/pdf)分别留存。真实人工批注和个人反思仍待本人补充。
+**2026 年 12 月 20 日技术复核**　七版原稿保留不变。复核了 89 个归档文件和七份原稿的 43 处本地引用，27 个模拟错误均被检出。[实验报告版](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report-r3/output/pdf)、[第二次复核版](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report-r2/output/pdf)与[首次导出](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report/output/pdf)分别留存。真实人工批注和个人反思仍待本人补充。
 
 ## 七版原稿
 
@@ -42,14 +42,14 @@ git diff skill-v1:skill/v1/skill.md skill-v7:skill/v7/skill.md
 
 ## 导出报告
 
-本仓库提供可直接阅读的 PDF 和带图的 Markdown。核对本次发布用 Python 3.10 或以上版本及 PyMuPDF，直接在完整克隆中运行以下命令。`--release` 会把 PDF 和 `final-report-r2` 标签里的文件逐字节比较。
+实验报告版采用 Letter 纸张、宋体正文、黑体标题和居中页码。四张图表和三张既有实验截图均附图号与说明。PDF 与 Markdown 使用相同的归档材料。核对本次发布用 Python 3.10 或以上版本及 PyMuPDF，直接在完整克隆中运行以下命令。`--release` 会把 PDF 和 `final-report-r3` 标签里的文件逐字节比较。
 
 ```bash
 python -m pip install pymupdf
 python -X utf8 checks/check_report.py --release
 ```
 
-重新导出时另需 ReportLab 和微软雅黑、Arial、Consolas 字体。默认读取 Windows 字体目录，可用 `PREWORK_FONTS` 指定字体目录。脚本读取源稿、同题结果、版本标签及 Git 差异，同时刷新报告中的四张图。本次使用 ReportLab 5.0.1 和 PyMuPDF 1.28.2。新导出的 PDF 含本次生成时间，内容复查时省略 `--release`。
+重新导出时另需 ReportLab 和宋体、黑体、Times New Roman 和 Consolas 字体。默认读取 Windows 字体目录，可用 `PREWORK_FONTS` 指定字体目录。脚本读取源稿、同题结果、版本标签及 Git 差异，同时刷新四张图表，三张原始截图直接取自对应周次的输入目录。本次使用 ReportLab 5.0.1 和 PyMuPDF 1.28.2。新导出的 PDF 含本次生成时间，内容复查时省略 `--release`。
 
 ```bash
 python -m pip install reportlab
@@ -59,7 +59,7 @@ python -X utf8 checks/check_report.py
 
 ## 材料范围与审阅状态
 
-`skill-v1` 至 `skill-v7` 对应各版原稿，`final-report` 标识首次导出，`final-report-r2` 标识第二次技术复核。日期采用实际提交时间。历史报告、云班课参与记录和本次生成稿在各周输入中区分。该仓库为私有，读者须有仓库访问权才能打开报告中的 GitHub 链接。
+`skill-v1` 至 `skill-v7` 对应各版原稿，`final-report` 标识首次导出，`final-report-r2` 标识第二次技术复核，`final-report-r3` 标识按课程报告版式排印的版本。日期采用实际提交时间。历史报告、云班课参与记录和本次生成稿在各周输入中区分。该仓库为私有，读者须有仓库访问权才能打开报告中的 GitHub 链接。
 
 - 第二周原作业保留原 Git 对象，使用 `phase1-baseline`。独立完成情况与当时的真实反思须据实补充。尚无 `handmade/reflection.md` 或 `phase1-handmade` 标签。
 - 六次相邻改动有技术复核依据。七份原稿仍待本人批注。收到实际修改后，在对应版本另存 `human-edited.md`，用方括号说明原因，并按真实审阅日期追加反馈。不得将事后修改记为早期已完成。

@@ -10,7 +10,7 @@ import pymupdf
 from verify_draft import LINK, ROOT, local_assets, require
 
 REPO = "https://github.com/zjf134/linux-prework-skill-iteration"
-RELEASE = "final-report-r2"
+RELEASE = "final-report-r3"
 SOURCE = ROOT / "report/final-analysis.md"
 PDF = ROOT / "output/pdf/AI-Skill-迭代开发总结报告.pdf"
 
@@ -51,7 +51,8 @@ def check_results(pages, doc):
 
 def verify_pdf(release=False):
     pages = SOURCE.read_text(encoding="utf8").strip().split("\n\n---\n\n")
-    titles = [p.splitlines()[0][2:] for p in pages]
+    outline = [[len(h)-1, title, i] for i, page in enumerate(pages, 1)
+               for h, title in re.findall(r"^(#{2,3}) (.+)$", page, re.M)]
     local_assets(SOURCE, "\n".join(pages))
     tracked = set(git("ls-files", "-z").decode().split("\0"))
     if release:
@@ -65,23 +66,38 @@ def verify_pdf(release=False):
     with pymupdf.open(PDF) as doc:
         require(len(doc) == len(pages) == 9, "报告页数有误")
         require(not doc.is_repaired and not doc.needs_pass, "PDF 需要修复或加密")
-        require(doc.get_toc() == [[1, f"{i:02d}  {t}", i] for i, t in enumerate(titles, 1)],
-                "章节书签与标题或页码不符")
+        require(doc.get_toc() == outline and len(outline) == 30, "章节书签与标题或页码不符")
         require(RELEASE in doc.metadata["subject"], "未标明报告版本")
         check_results(pages, doc)
         for i, (p, raw) in enumerate(zip(doc, pages), 1):
-            require(abs(p.rect.width - 595.28) < 1 and abs(p.rect.height - 841.89) < 1,
+            require(abs(p.rect.width - 612) < 1 and abs(p.rect.height - 792) < 1,
                     f"第 {i} 页尺寸不符")
             text = compact(p.get_text())
             require("\ufffd" not in text and "\x00" not in text, f"第 {i} 页有缺失字形")
-            require(text.endswith(f"{i:02d}/09"), f"第 {i} 页页码不对")
+            spans = [s for b in p.get_text("dict", flags=0)["blocks"]
+                     for ln in b.get("lines", []) for s in ln["spans"]]
+            footer = [s for s in spans if s["origin"][1] > 720]
+            require(len(footer) == 1 and footer[0]["text"] == str(i)
+                    and abs(sum(footer[0]["bbox"][::2])/2 - 306) < .3
+                    and abs(footer[0]["origin"][1]-753.8) < .3, f"第 {i} 页页码或位置不对")
+            require(all(s["bbox"][0] >= 71 and s["bbox"][2] <= 541 for s in spans),
+                    f"第 {i} 页有超出版心的文字")
+            require(all(any(face in s["font"] and abs(s["size"]-pt) < .1 for s in spans)
+                        for face, pt in [("SimHei", 15), ("SimSun", 12), ("TimesNewRoman", 9.95)]),
+                    f"第 {i} 页标题、正文或页码字体不符")
             blocks = raw.split("\n\n")
             for b in blocks[:-1]:
                 if b.startswith("!["):
-                    _, _, href = LINK.fullmatch(b).groups()
-                    figure = SOURCE.parent / href
+                    _, label, href = LINK.fullmatch(b).groups()
+                    require(compact(label) in text, f"第 {i} 页图注有误 {label}")
+                    figure = (SOURCE.parent / href).resolve()
                     require(figure.relative_to(ROOT).as_posix() in tracked, f"图未归档 {href}")
-                    require(pymupdf.Pixmap(str(figure)).width >= 1000, f"图分辨率不足 {href}")
+                    expected = pymupdf.Pixmap(str(figure))
+                    require(expected.width >= 1000, f"图分辨率不足 {href}")
+                    if href.startswith("../inputs/"):
+                        images = p.get_images()
+                        require(len(images) == 1 and pymupdf.Pixmap(doc, images[0][0]).samples == expected.samples,
+                                f"第 {i} 页截图与原件不同")
                     files.add(href)
                 else:
                     require(compact(visible(b)) in text, f"第 {i} 页正文与源稿不符 {b[:65]}")
@@ -112,8 +128,8 @@ def verify_pdf(release=False):
             require(Counter(urls) == Counter(expected), f"第 {i} 页仓库链接不符")
             n_urls += len(urls)
             n_jumps += len(jumps)
-        require(len(files) == 4, "Markdown 图表不全")
-        print(f"{len(doc)} 页正文与书签对应，{len(files)} 张图，{n_urls} 个仓库链接，{n_jumps} 处文内导航")
+        require(len(files) == 7, "图表或截图不全")
+        print(f"{len(doc)} 页正文，{len(outline)} 个书签，{len(files)} 张图，{n_urls} 个仓库链接，{n_jumps} 处文内导航")
         if release:
             print(RELEASE, "存档 PDF 与本地文件一致")
 
