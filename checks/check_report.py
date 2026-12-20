@@ -10,7 +10,7 @@ import pymupdf
 from verify_draft import LINK, ROOT, local_assets, require
 
 REPO = "https://github.com/zjf134/linux-prework-skill-iteration"
-RELEASE = "final-report-r3"
+RELEASE = "final-report-r4"
 SOURCE = ROOT / "report/final-analysis.md"
 PDF = ROOT / "output/pdf/AI-Skill-迭代开发总结报告.pdf"
 
@@ -63,10 +63,12 @@ def verify_pdf(release=False):
     tags = git("rev-parse", *(f"skill-v{i}^{{commit}}" for i in range(1, 8))).decode().splitlines()
     files = set()
     n_urls = n_jumps = 0
+    trees = {}
+    commits = set(git("rev-list", RELEASE if release else "HEAD").decode().splitlines())
     with pymupdf.open(PDF) as doc:
         require(len(doc) == len(pages) == 9, "报告页数有误")
         require(not doc.is_repaired and not doc.needs_pass, "PDF 需要修复或加密")
-        require(doc.get_toc() == outline and len(outline) == 30, "章节书签与标题或页码不符")
+        require(doc.get_toc() == outline and len(outline) == 31, "章节书签与标题或页码不符")
         require(RELEASE in doc.metadata["subject"], "未标明报告版本")
         check_results(pages, doc)
         for i, (p, raw) in enumerate(zip(doc, pages), 1):
@@ -116,6 +118,10 @@ def verify_pdf(release=False):
                 for v, sha in enumerate(tags, 1):
                     require(sha[:7] in text, f"v{v} 提交号不符")
                     expected += [f"{REPO}/commit/{sha}", f"{REPO}/blob/skill-v{v}/output/v{v}/generated.md"]
+                    feedback = "skill/v1/changelog.md" if v == 1 else f"feedback/v{v-1}-to-v{v}.md"
+                    require(feedback in tracked, f"第 3 页反馈未归档 {feedback}")
+                    ref = "skill-v1" if v == 1 else RELEASE
+                    expected.append(f"{REPO}/blob/{ref}/{feedback}")
             urls, jumps = [], []
             for link in p.get_links():
                 require(link["from"] in p.rect and not link["from"].is_empty, f"第 {i} 页链接框越界")
@@ -126,6 +132,23 @@ def verify_pdf(release=False):
                     urls.append(link["uri"])
             require(jumps == ([6] * 7 if i == 1 else []), f"第 {i} 页图内跳转位置错误")
             require(Counter(urls) == Counter(expected), f"第 {i} 页仓库链接不符")
+            for uri in urls:
+                if uri == REPO:
+                    continue
+                require(uri.startswith(REPO + "/"), f"报告引用其他仓库 {uri}")
+                kind, ref, *rest = uri[len(REPO)+1:].split("/", 2)
+                if kind == "commit":
+                    require(not rest and ref in commits, f"未找到提交 {uri}")
+                    continue
+                require(kind == "blob" and rest, f"无效的仓库文件链接 {uri}")
+                if ref == RELEASE and not release:
+                    tree = tracked
+                else:
+                    if ref not in trees:
+                        trees[ref] = set(git("ls-tree", "-r", "-z", "--name-only",
+                                             ref).decode().split("\0"))
+                    tree = trees[ref]
+                require(rest[0] in tree, f"标签中不存在链接文件 {uri}")
             n_urls += len(urls)
             n_jumps += len(jumps)
         require(len(files) == 7, "图表或截图不全")

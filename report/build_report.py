@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "report/final-analysis.md"
 OUT = ROOT / "output/pdf/AI-Skill-迭代开发总结报告.pdf"
 REPO = "https://github.com/zjf134/linux-prework-skill-iteration"
-RELEASE = "final-report-r3"
+RELEASE = "final-report-r4"
 FONTS = Path(os.environ.get("PREWORK_FONTS", "C:/Windows/Fonts"))
 for alias, name in (("Song", "simsun.ttc"), ("Hei", "simhei.ttf"),
                     ("Roman", "times.ttf"), ("Bold", "timesbd.ttf"), ("Code", "consola.ttf")):
@@ -30,7 +30,7 @@ L, R, D = 72, W-72, W-144
 BLACK, INK, LINK = "#000000", "#141414", "#234E73"
 BORDER, PALE, NOTE = "#D9D9D9", "#E8EDF2", "#505050"
 # Column widths are in points. All tables span the 6.5 inch text area.
-COLS = {1: [85, 63, 320], 2: [77, 92, 299], 3: [78, 139, 186, 65],
+COLS = {1: [85, 63, 320], 2: [77, 92, 299], 3: [75, 112, 223, 58],
         4: [124, 90, 254], 5: [88, 61, 128, 191], 6: [94, 78, 72, 224],
         7: [174]+[42]*7, 8: [88, 278, 102], 9: [94, 374]}
 WORD = re.compile(r"[a-zA-Z0-9_/.:@+\-]+| +|.")
@@ -187,6 +187,9 @@ class Report:
                 if self.page == 3 and i and j in (0, 3):
                     url = (f"{REPO}/commit/{self.tags[i-1]}" if j else
                            f"{REPO}/blob/skill-v{i}/output/v{i}/generated.md")
+                if self.page == 3 and i and j == 1:
+                    ref = "../skill/v1/changelog.md" if i == 1 else f"../feedback/v{i-1}-to-v{i}.md"
+                    url = target(ref)
                 centre = self.page == 7 and j > 0
                 for k, word in enumerate(lines):
                     self.write(x+(w/2 if centre else 4.6), y+13.6+k*15, word, size, bold,
@@ -352,7 +355,7 @@ def render():
     cv.setCreator("report/build_report.py")
     cv.showOutline()
     report = Report(cv)
-    layout = [(5, 1), (6, 1), (6, 1), (4, 1), (3.5, 1), (3.5, 1), (6, 1), (5, 1), (6, 1)]
+    layout = [(6, 1), (6, 1), (7, 1), (5, 1), (3.5, 1), (3.5, 1), (7, 1), (4.5, 1), (7.5, 1)]
     ends = []
     for i, (source, (gap, zoom)) in enumerate(zip(pages, layout), 1):
         end = report.chapter(i, source, gap, zoom)

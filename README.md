@@ -1,10 +1,20 @@
 # 《Linux 内核原理与分析》预习作业 Skill 迭代
 
-[九页总结报告 PDF](output/pdf/AI-Skill-迭代开发总结报告.pdf) · [图文报告](report/final-analysis.md) · [第二次复核记录](https://github.com/zjf134/linux-prework-skill-iteration/blob/final-report-r2/report/round-2.md) · [逐版审阅](report/review.md) · [Skill v7](skill/v7/skill.md)
+[九页报告 PDF](output/pdf/AI-Skill-迭代开发总结报告.pdf) · [按七项要求查证据](report/review.md) · [初始作业](handmade/homework1.md) · [v7 终版](skill/v7/skill.md) · [报告源稿](report/final-analysis.md)
 
-第一周未上课。第二周的[《实验一》](handmade/README.md)作为第一次预习，第三至第九周依次检验 v1 至 v7。原学习仓库继续保留。这里独立记录从历史作业提炼写法、修改提示词、生成预习稿和验证结果的过程。Skill 是可直接阅读的 Markdown 指令，没有训练模型权重。
+第一周未上课，第二周的《实验一》作为第一次预习。本项目从当时的函数调用实验提炼写法，用第三至第九周的归档材料试写七次，再把七版 Skill 分别用于第十周的同一道题。每个版本均为 Markdown 指令，保留首次输出和改动说明。
 
-**2026 年 12 月 20 日技术复核**　七版原稿保留不变。复核了 89 个归档文件和七份原稿的 43 处本地引用，27 个模拟错误均被检出。[实验报告版](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report-r3/output/pdf)、[第二次复核版](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report-r2/output/pdf)与[首次导出](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report/output/pdf)分别留存。真实人工批注和个人反思仍待本人补充。
+**阅读顺序**　报告第 2 页介绍《实验一》与 v1。第 3 页的周次、反馈及提交号可以直接点击。第 4 至 6 页展示实验记录，第 7 页给出同题比较，第 8 页说明检查方法，第 9 页列出学习记录和未完成事项。
+
+## 课程要求与材料位置
+
+| 阶段 | 核对入口 | 当前记录 |
+| --- | --- | --- |
+| Phase 0 环境 | [运行方式](#运行方式) · [Git 提交](https://github.com/zjf134/linux-prework-skill-iteration/commits/main/) | 作业仓库公开，原学习仓库保持私有。 |
+| Phase 1 首次预习 | [原稿与来源](handmade/README.md) | `phase1-baseline` 对应原文件。独立手写情况待本人确认，反思与 `phase1-handmade` 尚缺。 |
+| Phase 2 初始 Skill | [指令](skill/v1/skill.md) · [设计](skill/v1/changelog.md) | 从参数、寄存器和退出码的对应关系提炼验证步骤。 |
+| Phase 3 至 9 迭代 | [逐版审阅](report/review.md) · [六次反馈](#七版原稿) · [终版复核](feedback/v7-final.md) | 七版原稿可查，现有反馈来自技术复核。七份有原因批注的人工修改稿待本人完成。 |
+| Phase 10 总结 | [曲线](report/figures/curve.png) · [同题结果](evaluation/results.md) · [历史学习记录](report/learning-records.md) | 记录了变化与局限。个人迭代体会待补。 |
 
 ## 七版原稿
 
@@ -16,7 +26,7 @@
 | [v4](skill/v4/skill.md) | [第六周 · 内核返回路径](output/v4/generated.md) | [证据](inputs/week06/source-notes.md) · [设计](skill/v4/changelog.md) | [v4 到 v5](feedback/v4-to-v5.md) |
 | [v5](skill/v5/skill.md) | [第七周 · 执行与换栈](output/v5/generated.md) | [证据](inputs/week07/source-notes.md) · [设计](skill/v5/changelog.md) | [v5 到 v6](feedback/v5-to-v6.md) |
 | [v6](skill/v6/skill.md) | [第八周 · ELF 解释器](output/v6/generated.md) | [证据](inputs/week08/source-notes.md) · [设计](skill/v6/changelog.md) | [v6 到 v7](feedback/v6-to-v7.md) |
-| [v7](skill/v7/skill.md) | [第九周 · 双架构调度](output/v7/generated.md) | [证据](inputs/week09/source-notes.md) · [设计](skill/v7/changelog.md) | [首尾与同题对照](evaluation/results.md) |
+| [v7](skill/v7/skill.md) | [第九周 · 双架构调度](output/v7/generated.md) | [证据](inputs/week09/source-notes.md) · [设计](skill/v7/changelog.md) | [v7 终版复核](feedback/v7-final.md) |
 
 ## 运行方式
 
@@ -33,8 +43,11 @@
 ```bash
 python -X utf8 checks/verify_draft.py
 python -X utf8 checks/test_iteration.py
+python -X utf8 checks/check_submission.py
 git diff skill-v1:skill/v1/skill.md skill-v7:skill/v7/skill.md
 ```
+
+`check_submission.py` 汇总当前 Git 记录、标签、反思和批注文件。它只检查文件和可辨认的格式，不能判断作者身份。颜色批注、具体修改理由和个人体会需人工核实。已复核 89 份归档材料和七份原稿的 43 处本地引用。
 
 [同题判据](evaluation/criteria.md)在复测前提交。各版各生成一次，八项语义判据的[覆盖数](evaluation/results.md)为 5、5、7、7、7、7、8。语义由 AI 核对，脚本验证表中计算、原稿、输入、标签、链接与已登记实验关系。19 个正文错例与 8 个引用错例只在内存副本中测试。新题采用其他表达形式时，数值规则需要按实际材料另行登记。
 
@@ -42,7 +55,7 @@ git diff skill-v1:skill/v1/skill.md skill-v7:skill/v7/skill.md
 
 ## 导出报告
 
-实验报告版采用 Letter 纸张、宋体正文、黑体标题和居中页码。四张图表和三张既有实验截图均附图号与说明。PDF 与 Markdown 使用相同的归档材料。核对本次发布用 Python 3.10 或以上版本及 PyMuPDF，直接在完整克隆中运行以下命令。`--release` 会把 PDF 和 `final-report-r3` 标签里的文件逐字节比较。
+实验报告版采用 Letter 纸张、宋体正文、黑体标题和居中页码。四张图表和三张既有实验截图均附图号与说明。PDF 与 Markdown 使用相同的归档材料。核对本次发布用 Python 3.10 或以上版本及 PyMuPDF，直接在完整克隆中运行以下命令。`--release` 会把 PDF 和 `final-report-r4` 标签里的文件逐字节比较，并核实报告中每个文件和提交链接的目标。
 
 ```bash
 python -m pip install pymupdf
@@ -57,10 +70,10 @@ python -X utf8 report/build_report.py
 python -X utf8 checks/check_report.py
 ```
 
-## 材料范围与审阅状态
+## 报告版本和访问范围
 
-`skill-v1` 至 `skill-v7` 对应各版原稿，`final-report` 标识首次导出，`final-report-r2` 标识第二次技术复核，`final-report-r3` 标识按课程报告版式排印的版本。日期采用实际提交时间。历史报告、云班课参与记录和本次生成稿在各周输入中区分。该仓库为私有，读者须有仓库访问权才能打开报告中的 GitHub 链接。
+[按课程要求整理版](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report-r4/output/pdf) · [实验报告版式](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report-r3/output/pdf) · [第二次技术复核](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report-r2/output/pdf) · [首次导出](https://github.com/zjf134/linux-prework-skill-iteration/tree/final-report/output/pdf)
 
-- 第二周原作业保留原 Git 对象，使用 `phase1-baseline`。独立完成情况与当时的真实反思须据实补充。尚无 `handmade/reflection.md` 或 `phase1-handmade` 标签。
-- 六次相邻改动有技术复核依据。七份原稿仍待本人批注。收到实际修改后，在对应版本另存 `human-edited.md`，用方括号说明原因，并按真实审阅日期追加反馈。不得将事后修改记为早期已完成。
-- [历史学习记录](report/learning-records.md)供总结引用。本次迭代的个人收获仍待本人补充。
+`skill-v1` 至 `skill-v7` 对应各版原稿。`final-report` 保留首次报告节点，当前 PDF 使用 `final-report-r4`。新报告中的直接链接均指向本公开仓库。历史输入中有些来源指向原学习仓库或云班课，需要原有权限。复查本文所用记录可直接读各周已归档的材料。
+
+人工审阅时应保留 `generated.md`，把实际修改写入对应目录的 `human-edited.md`，在修改处说明原因。按实际时间记录补审，原有技术反馈和历史作业分开保留。
